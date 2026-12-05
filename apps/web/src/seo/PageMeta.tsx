@@ -1,6 +1,13 @@
 import { TRUST_FACTS } from '../config/trust-facts.ts';
 import { useLang } from '../i18n/use-lang.ts';
-import { INDEXABLE_PAGES, headTags, jsonLdText, ngoJsonLd, type IndexablePage } from './seo.ts';
+import {
+  INDEXABLE_PAGES,
+  headTags,
+  jsonLdText,
+  ngoJsonLd,
+  websiteJsonLd,
+  type IndexablePage,
+} from './seo.ts';
 
 /**
  * Title, description, canonical, hreflang and Open Graph for an indexable page (React 19 hoists
@@ -26,11 +33,17 @@ export function PageMeta({
         return <link key={key} {...rest} {...(hreflang ? { hrefLang: hreflang } : {})} />;
       })}
       {organisation && (
-        <script
-          type="application/ld+json"
-          // Static JSON built from verified facts only; '<' is escaped in jsonLdText.
-          dangerouslySetInnerHTML={{ __html: jsonLdText(ngoJsonLd(TRUST_FACTS, lang)) }}
-        />
+        <>
+          <script
+            type="application/ld+json"
+            // Static JSON built from verified facts only; '<' is escaped in jsonLdText.
+            dangerouslySetInnerHTML={{ __html: jsonLdText(ngoJsonLd(TRUST_FACTS, lang)) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdText(websiteJsonLd(TRUST_FACTS, lang)) }}
+          />
+        </>
       )}
     </>
   );

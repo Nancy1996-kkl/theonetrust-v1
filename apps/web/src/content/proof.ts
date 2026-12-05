@@ -60,7 +60,10 @@ export interface Allocation {
 export interface Faq {
   id: string;
   question: Bilingual;
+  /** `{phone}` and `{hours}` are filled from the confirmed trust facts when shown. */
   answer: Bilingual;
+  /** Shown instead of `answer` while online donations are not open (no live gateway). */
+  answerWhenClosed?: Bilingual;
   confirmed: boolean;
 }
 
@@ -203,6 +206,10 @@ export const PROOF_CONTENT: ProofContent = {
           en: 'Press “Donate”, choose a need and an amount, add your name and contact, then pay by UPI app, card or netbanking in Cashfree’s secure payment window. For larger gifts, bank transfer is also offered when the trust has switched it on.',
           ta: '“நன்கொடை” என்பதை அழுத்தி, ஒரு தேவையையும் தொகையையும் தேர்வு செய்து, உங்கள் பெயரையும் தொடர்பு விவரத்தையும் கொடுத்தால் போதும். பிறகு Cashfree-இன் பாதுகாப்பான சாளரத்தில் UPI செயலி, கார்டு அல்லது நெட்பேங்கிங் மூலம் செலுத்தலாம். பெரிய தொகைக்கு, அறக்கட்டளை இயக்கியிருந்தால், வங்கிப் பரிமாற்றம் (bank transfer) மூலமும் கொடுக்கலாம்.',
         },
+        answerWhenClosed: {
+          en: 'Online donations open soon. Until then, call or WhatsApp the trust on {phone} and we will tell you how to give.',
+          ta: 'ஆன்லைன் நன்கொடை விரைவில் தொடங்கும். அதுவரை {phone} என்ற எண்ணில் அழைக்கலாம் அல்லது WhatsApp செய்யலாம்.',
+        },
       },
       {
         id: 'smallest-amount',
@@ -319,6 +326,36 @@ export const PROOF_CONTENT: ProofContent = {
         answer: {
           en: 'Yes. Your name and contact details are used only for your donation or request — to send your acknowledgement and to contact you about it. They are never shown publicly or sold. Payments are handled by Cashfree; we never see your card details or UPI PIN. The privacy policy has the details.',
           ta: 'ஆம். உங்கள் பெயரையும் தொடர்பு விவரங்களையும் உங்கள் நன்கொடை அல்லது கோரிக்கைக்கு மட்டுமே — ஒப்புகை அனுப்பவும், அதைப் பற்றி உங்களிடம் பேசவும் — பயன்படுத்துவோம். அவற்றை யாருக்கும் காட்டுவதும் இல்லை, விற்பதும் இல்லை. பணம் செலுத்துதலை Cashfree கவனித்துக்கொள்கிறது; உங்கள் கார்டு விவரங்களையோ UPI PIN-ஐயோ நாங்கள் பார்ப்பதில்லை. முழு விவரம் தனியுரிமைக் கொள்கையில் உள்ளது.',
+        },
+      },
+      {
+        id: 'what-we-help-with',
+        confirmed: true,
+        question: {
+          en: 'What does the trust help with?',
+          ta: 'அறக்கட்டளை எதற்கெல்லாம் உதவி செய்கிறது?',
+        },
+        answer: {
+          en: 'Four things: school and college fees, books and uniforms; medicines, tests and travel to hospital; food and grocery kits for families; and care for elders who live alone. Quick help after an accident, illness or loss is also possible.',
+          ta: 'நான்கு: பள்ளி, கல்லூரிக் கட்டணம், புத்தகம், சீருடை; மருந்து, பரிசோதனை, மருத்துவமனைக்கான பயணச் செலவு; குடும்பங்களுக்கு உணவு, மளிகை; தனியாக வாழும் முதியோருக்குக் கவனிப்பு. விபத்து, நோய், இழப்பு நேரத்தில் விரைவான உதவியும் கேட்கலாம்.',
+        },
+      },
+      {
+        id: 'where-based',
+        confirmed: true,
+        question: { en: 'Where is the trust based?', ta: 'அறக்கட்டளை எங்கே இருக்கிறது?' },
+        answer: {
+          en: 'In Kanchipuram, Tamil Nadu. You can reach the trust by phone or WhatsApp on {phone}, {hours}.',
+          ta: 'காஞ்சிபுரம், தமிழ்நாடு. {phone} என்ற எண்ணில் அழைக்கலாம் அல்லது WhatsApp செய்யலாம் — {hours}.',
+        },
+      },
+      {
+        id: 'who-can-ask',
+        confirmed: true,
+        question: { en: 'Who can ask the trust for help?', ta: 'யார் உதவி கேட்கலாம்?' },
+        answer: {
+          en: 'Anyone in and around Kanchipuram who needs help with school fees, medicines, food or care for an elder can ask, for themselves or for someone they know. Press “Get Help” or call; the trust calls back to understand the need. Asking does not guarantee help.',
+          ta: 'காஞ்சிபுரத்திலும் சுற்றுவட்டாரத்திலும் கல்விக் கட்டணம், மருந்து, உணவு, முதியோர் கவனிப்புக்கு உதவி தேவைப்படும் யாரும் தங்களுக்கோ தெரிந்தவருக்கோ கேட்கலாம். “உதவி பெற” என்பதை அழுத்தலாம் அல்லது அழைக்கலாம்; நாங்கள் திரும்ப அழைப்போம். கோரிக்கை அனுப்பினாலே உதவி கிடைக்கும் என்று உறுதி சொல்ல முடியாது.',
         },
       },
       {

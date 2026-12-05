@@ -7,7 +7,7 @@
  *   - preload links for the fonts that page needs first.
  * Also writes 404.html (not-found, noindex), sitemap.xml, robots.txt, llms.txt and _headers (#38).
  */
-import { readFileSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv } from 'vite';
@@ -91,7 +91,18 @@ write(
 );
 write('sitemap.xml', server.buildSitemapXml());
 write('robots.txt', server.buildRobotsTxt());
-write('llms.txt', server.buildLlmsTxt());
+write(
+  'llms.txt',
+  server.buildLlmsTxt(
+    undefined,
+    undefined,
+    undefined,
+    loadEnv('production', webRoot, 'VITE_').VITE_DONATE_ADAPTER === 'api',
+  ),
+);
+// Share card and square logo at fixed root URLs (og:image, schema.org logo).
+copyFileSync(join(webRoot, 'src/assets/seo/og-image.jpg'), join(dist, 'og-image.jpg'));
+copyFileSync(join(webRoot, 'src/assets/brand/apple-touch-icon.png'), join(dist, 'logo.png'));
 // Security headers for the static host (#38), with the API origin this build talks to.
 const { VITE_API_BASE_URL } = loadEnv('production', webRoot, 'VITE_');
 write(

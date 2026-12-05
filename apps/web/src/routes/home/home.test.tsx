@@ -5,6 +5,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { routes } from '../../app/routes.tsx';
 import { expectNoA11yViolations } from '../../test/a11y.ts';
+import { DonateClientContext, unavailableDonateClient } from '../../donate/donate-client.ts';
 import { BANNER_CAUSES, EXPLORE_TABS, HOME_TEXT, SERVICES } from './home-content.ts';
 
 function renderAt(path: string) {
@@ -40,13 +41,13 @@ describe('home page design (client, Nov 2026)', () => {
       'Our mission & vision',
       'Donate Today !',
       'Where help is needed',
-      'Four ways we stand with families',
+      'Four ways we help families in Kanchipuram',
       'Explore what your gift does',
       'Our impact',
       'How your gift reaches people',
       'Be a part of our mission',
       'Talk to us',
-      'Questions people ask',
+      'Questions about donating and getting help',
     ]);
     // The live home page is indexed (no preview noindex) and keeps the one site footer.
     expect(document.querySelector('meta[name="robots"][content*="noindex"]')).toBeNull();
@@ -133,13 +134,13 @@ describe('home page design (client, Nov 2026)', () => {
     const list = await screen.findByRole('tablist', { name: 'Areas of work' });
     const tabs = within(list).getAllByRole('tab');
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Education assistance');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Education help for students');
     await user.click(tabs[2]!);
     expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Treatment on time');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Medical help, on time');
     await user.keyboard('{ArrowRight}');
     expect(tabs[3]).toHaveFocus();
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Care for our elders');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Care for elders living alone');
     await user.keyboard('{ArrowRight}');
     expect(tabs[0]).toHaveFocus();
     await user.keyboard('{End}');
@@ -183,6 +184,36 @@ describe('home page design (client, Nov 2026)', () => {
     expect(bg?.getAttribute('src')).toContain('talk-helping-hand');
     expect(bg).toHaveAttribute('alt', '');
     expect(within(section).getByRole('link', { name: '+91 96005 16999' })).toBeInTheDocument();
+  });
+
+  it('SEO plan (client, Dec 2026): no live gateway → donate copy and FAQ say "open soon"', async () => {
+    const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+    render(
+      <DonateClientContext.Provider value={unavailableDonateClient}>
+        <RouterProvider router={router} />
+      </DonateClientContext.Provider>,
+    );
+    await screen.findByRole('heading', { name: 'Questions about donating and getting help' });
+    const give = document.getElementById('give')!;
+    expect(give).toHaveTextContent('Online donations open soon');
+    expect(give).not.toHaveTextContent('Pay by UPI');
+    const faq = document.getElementById('faq-how-to-donate')!;
+    expect(faq).toHaveTextContent('Online donations open soon');
+    expect(faq).toHaveTextContent('+91 96005 16999');
+    expect(document.getElementById('faq-where-based')).toHaveTextContent(
+      'In Kanchipuram, Tamil Nadu. You can reach the trust by phone or WhatsApp on +91 96005 16999, every day, 8 AM – 10 PM.',
+    );
+    const schema = [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .map((s) => JSON.parse(s.textContent ?? '{}') as { '@type': string; mainEntity?: unknown[] })
+      .find((s) => s['@type'] === 'FAQPage');
+    expect(schema?.mainEntity).toHaveLength(document.querySelectorAll('.hp-faq__item').length);
+  });
+
+  it('SEO plan: with a live gateway the donate copy and FAQ keep the UPI / card wording', async () => {
+    renderAt('/');
+    await screen.findByRole('heading', { name: 'Questions about donating and getting help' });
+    expect(document.getElementById('give')).toHaveTextContent('Pay by UPI, card or netbanking');
+    expect(document.getElementById('faq-how-to-donate')).toHaveTextContent('Cashfree');
   });
 
   it('FAQ: opening one question closes the one that was open', async () => {

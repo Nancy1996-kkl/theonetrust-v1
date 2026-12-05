@@ -51,13 +51,17 @@ export const HOME_TEXT = {
   // 3b · Services
   servicesKicker: { en: 'What we do', ta: 'நாங்கள் செய்வது' },
   servicesTitle: {
-    en: 'Four ways we stand with families',
-    ta: 'நான்கு வழிகளில் குடும்பங்களுக்குத் துணை நிற்கிறோம்',
+    en: 'Four ways we help families in Kanchipuram',
+    ta: 'காஞ்சிபுரக் குடும்பங்களுக்கு நாங்கள் உதவும் நான்கு வழிகள்',
   },
 
   // 4 · Explore tabs
   exploreKicker: { en: 'Our activities', ta: 'எங்கள் பணிகள்' },
   exploreTitle: { en: 'Explore what your gift does', ta: 'உங்கள் நன்கொடை என்ன செய்கிறது' },
+  exploreIntro: {
+    en: 'Education help for students, medical help, food support and care for elders — see what each gift pays for.',
+    ta: 'மாணவர்களுக்குக் கல்வி உதவி, மருத்துவ உதவி, உணவு உதவி, முதியோர் கவனிப்பு — ஒவ்வொரு நன்கொடையும் எதற்குப் போகிறது என்று பார்க்கலாம்.',
+  },
   exploreTabsLabel: { en: 'Areas of work', ta: 'பணிப் பிரிவுகள்' },
 
   // 5 · Impact
@@ -82,6 +86,11 @@ export const HOME_TEXT = {
   donateBody: {
     en: 'Choose an amount or type your own (from ₹1). Pay by UPI, card or netbanking — the payment opens in a secure window on this page.',
     ta: 'ஒரு தொகையைத் தேர்வு செய்யலாம், அல்லது நீங்களே எழுதலாம் (₹1 முதல்). UPI, கார்டு, நெட்பேங்கிங் — எதில் வேண்டுமானாலும் இதே பக்கத்தில் பாதுகாப்பாகச் செலுத்தலாம்.',
+  },
+  /** While no payment gateway is live (the donate panel shows "open soon"). */
+  donateBodyClosed: {
+    en: 'Online donations open soon. Until then, call or WhatsApp the trust to give.',
+    ta: 'ஆன்லைன் நன்கொடை விரைவில் தொடங்கும். அதுவரை நன்கொடை கொடுக்க அறக்கட்டளையை அழைக்கலாம் அல்லது WhatsApp செய்யலாம்.',
   },
   donateOther: { en: 'Other amount', ta: 'வேறு தொகை' },
   donateNow: { en: 'Donate now', ta: 'அன்புடன் உதவுங்கள்' },
@@ -112,7 +121,10 @@ export const HOME_TEXT = {
 
   // 9 · FAQ
   faqKicker: { en: 'Good to know', ta: 'தெரிந்துகொள்ள' },
-  faqTitle: { en: 'Questions people ask', ta: 'அடிக்கடி கேட்கப்படும் கேள்விகள்' },
+  faqTitle: {
+    en: 'Questions about donating and getting help',
+    ta: 'நன்கொடையும் உதவியும் — அடிக்கடி கேட்கப்படும் கேள்விகள்',
+  },
 
   // 10 · Footer
 } satisfies Record<string, Bilingual>;
@@ -162,7 +174,7 @@ export const EXPLORE_TABS: ExploreTab[] = [
   {
     id: 'education',
     label: { en: 'Education', ta: 'கல்வி' },
-    title: { en: 'Education assistance', ta: 'கல்வி உதவி' },
+    title: { en: 'Education help for students', ta: 'மாணவர்களுக்குக் கல்வி உதவி' },
     body: {
       en: 'A child should not leave school over a fee. We help students stay in class — from the first standard to college.',
       ta: 'கட்டணம் கட்ட முடியவில்லை என்பதற்காக எந்தக் குழந்தையும் பள்ளியை விடக் கூடாது. முதல் வகுப்பிலிருந்து கல்லூரி வரை மாணவர்கள் படிப்பைத் தொடர உதவுகிறோம்.',
@@ -176,7 +188,7 @@ export const EXPLORE_TABS: ExploreTab[] = [
   {
     id: 'children',
     label: { en: 'Children', ta: 'குழந்தைகள்' },
-    title: { en: 'A safe and happy childhood', ta: 'பாதுகாப்பான, மகிழ்ச்சியான குழந்தைப் பருவம்' },
+    title: { en: 'Food, clothes and care for children', ta: 'குழந்தைகளுக்கு உணவு, உடை, அன்பு' },
     body: {
       en: 'When a family is struggling, children feel it first. We help with good food, clothes and the small joys every child deserves.',
       ta: 'ஒரு குடும்பம் கஷ்டப்படும்போது, முதலில் பாதிக்கப்படுவது குழந்தைகள்தான். நல்ல சாப்பாடு, உடை, ஒவ்வொரு குழந்தைக்கும் கிடைக்க வேண்டிய சின்னச் சின்ன சந்தோஷங்களுக்கு உதவுகிறோம்.',
@@ -190,7 +202,7 @@ export const EXPLORE_TABS: ExploreTab[] = [
   {
     id: 'healthcare',
     label: { en: 'Healthcare', ta: 'மருத்துவம்' },
-    title: { en: 'Treatment on time', ta: 'சரியான நேரத்தில் சிகிச்சை' },
+    title: { en: 'Medical help, on time', ta: 'சரியான நேரத்தில் மருத்துவ உதவி' },
     body: {
       en: 'Medicines, tests and the bus fare to the hospital add up quickly. A small gift can mean someone sees a doctor this week, not next month.',
       ta: 'மருந்து, பரிசோதனை, மருத்துவமனைக்குப் போகும் பஸ் செலவு — எல்லாம் சேர்ந்து வேகமாகக் கூடிவிடும். ஒரு சின்ன நன்கொடைகூட, அடுத்த மாதம் இல்லாமல் இந்த வாரமே ஒருவர் டாக்டரைப் பார்க்க உதவும்.',
@@ -204,7 +216,7 @@ export const EXPLORE_TABS: ExploreTab[] = [
   {
     id: 'elderly',
     label: { en: 'Elderly', ta: 'முதியவர்கள்' },
-    title: { en: 'Care for our elders', ta: 'நம் முதியவர்களுக்குக் கவனிப்பு' },
+    title: { en: 'Care for elders living alone', ta: 'தனியாக வாழும் முதியோருக்குக் கவனிப்பு' },
     body: {
       en: 'Many elders around us live alone. We help with groceries and medicines, and someone drops by to check they are well.',
       ta: 'நம்மைச் சுற்றி பல முதியவர்கள் தனியாக வாழ்கிறார்கள். மளிகைப் பொருட்கள், மருந்துகளுக்கு உதவுகிறோம்; அவர்கள் நலமாக இருக்கிறார்களா என்று ஒருவர் வந்து பார்த்துக்கொள்கிறார்.',

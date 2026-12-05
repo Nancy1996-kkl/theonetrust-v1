@@ -12,6 +12,8 @@ import { useDonationDraft } from '../../state/donation-draft.ts';
 import { useLang } from '../../i18n/use-lang.ts';
 import { PolicyNotice } from '../policy/PolicyNotice.tsx';
 import { PageMeta } from '../../seo/PageMeta.tsx';
+import { faqJsonLd, fillFaqText, jsonLdText } from '../../seo/seo.ts';
+import { useDonateClient } from '../../donate/donate-client.ts';
 import { ChatIcon } from './hero-icons.tsx';
 import { HeroSection } from './LandingSections.tsx';
 import { Reveal } from './Reveal.tsx';
@@ -478,7 +480,12 @@ function Explore() {
     <section id="explore" className="hp-section" aria-labelledby="hp-explore-title">
       <Reveal>
         <div className="hp-wrap">
-          <SectionHead id="hp-explore-title" kicker={T.exploreKicker} title={T.exploreTitle} />
+          <SectionHead
+            id="hp-explore-title"
+            kicker={T.exploreKicker}
+            title={T.exploreTitle}
+            intro={T.exploreIntro}
+          />
           <div className="hp-tabs" role="tablist" aria-label={T.exploreTabsLabel[lang]}>
             {EXPLORE_TABS.map((t, i) => (
               <button
@@ -606,6 +613,8 @@ function Impact({
 // 6 · How it works — numbered steps joined by a line.
 function Donation() {
   const lang = useLang();
+  // No live payment gateway → say so plainly instead of promising UPI / card (SEO plan, Dec 2026).
+  const donationsOpen = useDonateClient().acceptsDonations;
   const { updateDraft } = useDonationDraft();
   const locale = lang === 'ta' ? 'ta-IN' : 'en-IN';
   return (
@@ -619,7 +628,7 @@ function Donation() {
               title={T.donateTitle}
               intro={T.donateLead}
             />
-            <p>{T.donateBody[lang]}</p>
+            <p>{(donationsOpen ? T.donateBody : T.donateBodyClosed)[lang]}</p>
             <div className="hp-donate__box">
               <ul className="hp-chips">
                 {DONATE_PRESETS_RUPEES.map((r) => (
@@ -754,12 +763,33 @@ function Faq({
   state: SectionState;
 }) {
   const lang = useLang();
-  const items = proof.faq.items.filter((f) => f.confirmed || showDrafts);
+  const donationsOpen = useDonateClient().acceptsDonations;
+  const items = proof.faq.items
+    .filter((f) => f.confirmed || showDrafts)
+    .map((f) => ({
+      ...f,
+      text: fillFaqText(
+        (!donationsOpen && f.answerWhenClosed ? f.answerWhenClosed : f.answer)[lang],
+        TRUST_FACTS,
+        lang,
+      ),
+    }));
+  // FAQPage schema (AEO): exactly the confirmed questions and answers shown here.
+  const schemaItems = items
+    .filter((f) => f.confirmed)
+    .map((f) => ({ question: f.question[lang], answer: f.text }));
   return (
     <section id="faq" className="hp-section hp-tint-sage" aria-labelledby="hp-faq-title">
       <Reveal>
         <div className="hp-wrap hp-faq-wrap">
           <SectionHead id="hp-faq-title" kicker={T.faqKicker} title={T.faqTitle} />
+          {state.status === 'ready' && schemaItems.length > 0 && (
+            <script
+              type="application/ld+json"
+              // Built from the visible FAQ text only; '<' is escaped in jsonLdText.
+              dangerouslySetInnerHTML={{ __html: jsonLdText(faqJsonLd(schemaItems)) }}
+            />
+          )}
           {/* One answer open at a time: opening a question closes the one before. */}
           <StateGate state={state} proof={proof}>
             {items.length === 0 ? (
@@ -782,7 +812,7 @@ function Faq({
                     }}
                   >
                     <summary>{f.question[lang]}</summary>
-                    <p>{f.answer[lang]}</p>
+                    <p>{f.text}</p>
                     <Draft confirmed={f.confirmed} label={landing.draftLabel} />
                   </details>
                 ))}

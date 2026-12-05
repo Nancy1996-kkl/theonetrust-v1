@@ -180,7 +180,11 @@ describe('live page (drafts hidden)', () => {
     ).toBeVisible();
     unmount();
     renderHome('/', { facts: { ...TRUST_FACTS, area: null } });
-    expect(document.getElementById('top')).not.toHaveTextContent('Kanchipuram');
+    // The eyebrow and lead name the town (SEO plan, Dec 2026); the area link is what is gated.
+    expect(document.getElementById('top')).not.toHaveTextContent('Kanchipuram, Tamil Nadu');
+    expect(
+      within(document.getElementById('top')!).queryByRole('link', { name: /Kanchipuram/ }),
+    ).toBeNull();
   });
 
   it('hero area is a map link that opens in a new tab, in English and Tamil', () => {

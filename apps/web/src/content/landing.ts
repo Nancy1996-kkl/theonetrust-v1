@@ -108,7 +108,8 @@ export const LANDING_CONTENT: LandingContent = {
     // Hero wording supplied by the site owner with the approved hero design (5 Nov 2026).
     eyebrow: {
       confirmed: true,
-      value: { en: 'Together we can', ta: 'ஒன்றிணைந்தால் முடியும்' },
+      // SEO plan (client, Dec 2026): the eyebrow names what and where; the headline stays.
+      value: { en: 'Charitable trust in Kanchipuram', ta: 'காஞ்சிபுரம் அறக்கட்டளை' },
     },
     headline: {
       confirmed: true,
@@ -122,9 +123,9 @@ export const LANDING_CONTENT: LandingContent = {
     lead: {
       confirmed: true,
       value: {
-        // Hero description from the home design the client approved (Nov 2026).
-        en: 'Supporting education, caring for the sick and the elderly, and standing with families when life gets hard.',
-        ta: 'படிப்புக்குத் துணை, நோயாளிகளுக்கும் முதியவர்களுக்கும் கவனிப்பு, கஷ்டமான நேரத்தில் குடும்பங்களுக்கு ஆதரவு.',
+        // SEO plan (client, Dec 2026): the place and the four programmes, in plain words.
+        en: 'We help families in and around Kanchipuram with school fees, medicines, food and care for elders — and we stand with them when life gets hard.',
+        ta: 'காஞ்சிபுரத்திலும் சுற்றுவட்டாரத்திலும் உள்ள குடும்பங்களுக்குக் கல்விக் கட்டணம், மருந்து, உணவு, முதியோர் கவனிப்பு என்று உதவுகிறோம் — கஷ்டமான நேரத்தில் துணை நிற்கிறோம்.',
       },
     },
     donateCta: { en: 'Donate now', ta: 'அன்புடன் உதவுங்கள்' },

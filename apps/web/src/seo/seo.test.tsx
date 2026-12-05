@@ -7,12 +7,16 @@ import { TRUST_FACTS } from '../config/trust-facts.ts';
 import {
   DISALLOWED_PATHS,
   INDEXABLE_PAGES,
+  SHARE_IMAGE,
   SITE_ORIGIN,
+  TRUST_SUMMARY,
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
   headTags,
   headTagsToHtml,
+  faqJsonLd,
+  fillFaqText,
   jsonLdText,
   ngoJsonLd,
 } from './seo.ts';
@@ -105,9 +109,13 @@ describe('NGO structured data', () => {
     expect(ngoJsonLd(TRUST_FACTS, 'en')).toEqual({
       '@context': 'https://schema.org',
       '@type': 'NGO',
-      name: 'Theonetrust.in',
+      name: 'Theonetrust',
       url: `${SITE_ORIGIN}/`,
+      logo: `${SITE_ORIGIN}/logo.png`,
+      image: `${SITE_ORIGIN}/og-image.jpg`,
+      description: TRUST_SUMMARY.en,
       inLanguage: ['ta-IN', 'en-IN'],
+      knowsLanguage: ['ta', 'en'],
       email: 'info.theonetrust@gmail.com',
       telephone: '+919600516999',
       areaServed: 'Kanchipuram, Tamil Nadu',
@@ -119,13 +127,33 @@ describe('NGO structured data', () => {
       { ...TRUST_FACTS, email: null, phone: null, area: null, address: null },
       'ta',
     );
-    expect(Object.keys(bare).sort()).toEqual(['@context', '@type', 'inLanguage', 'name', 'url']);
+    expect(Object.keys(bare).sort()).toEqual([
+      '@context',
+      '@type',
+      'description',
+      'image',
+      'inLanguage',
+      'knowsLanguage',
+      'logo',
+      'name',
+      'url',
+    ]);
+    // Placeholder social links ('#') are never published as sameAs.
+    expect(bare).not.toHaveProperty('sameAs');
     expect(bare.url).toBe(`${SITE_ORIGIN}/ta/`);
     const full = ngoJsonLd(
       { ...TRUST_FACTS, legalName: 'Example Trust', address: { en: '1 Street', ta: '1 தெரு' } },
       'en',
     );
     expect(full.name).toBe('Example Trust');
+    const withSocial = ngoJsonLd(
+      {
+        ...TRUST_FACTS,
+        social: { facebook: 'https://facebook.com/x', instagram: '#', youtube: null, x: null },
+      },
+      'en',
+    );
+    expect(withSocial.sameAs).toEqual(['https://facebook.com/x']);
     expect(full.address).toEqual({
       '@type': 'PostalAddress',
       streetAddress: '1 Street',
@@ -139,7 +167,11 @@ describe('NGO structured data', () => {
 
   it('is on the home page only', () => {
     const { unmount } = renderRoute('/');
-    expect(document.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1);
+    // NGO + WebSite in the head, FAQPage beside the questions.
+    const types = [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+      (s) => (JSON.parse(s.textContent ?? '{}') as { '@type': string })['@type'],
+    );
+    expect(types.sort()).toEqual(['FAQPage', 'NGO', 'WebSite']);
     unmount();
     renderRoute('/terms');
     expect(document.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
@@ -183,7 +215,14 @@ describe('sitemap.xml and robots.txt', () => {
 describe('llms.txt (client, Nov 2026)', () => {
   it('lists every public page in both languages and the confirmed contact details', () => {
     const txt = buildLlmsTxt();
-    expect(txt).toMatch(/^# Theonetrust\.in\n/);
+    expect(txt).toMatch(/^# Theonetrust\n/);
+    expect(txt).toContain('Kanchipuram, Tamil Nadu');
+    // No live gateway on this build: llms.txt must not tell AI assistants to pay online.
+    expect(txt).toContain('Online donations are not open yet');
+    expect(txt).not.toMatch(/Cashfree/);
+    expect(buildLlmsTxt(SITE_ORIGIN, TRUST_FACTS, INDEXABLE_PAGES, true)).toContain(
+      'Donate on the website by UPI, card or netbanking',
+    );
     for (const page of INDEXABLE_PAGES) {
       expect(txt).toContain(`(${SITE_ORIGIN}${page.path})`);
       expect(txt).toContain(`(${SITE_ORIGIN}/ta${page.path === '/' ? '/' : page.path})`);
@@ -203,5 +242,51 @@ describe('llms.txt (client, Nov 2026)', () => {
     expect(txt).not.toContain('## Contact');
     expect(txt).not.toMatch(/\[CONFIRM\]|null|undefined/);
     expect(txt).toContain('not a tax certificate');
+  });
+});
+
+describe('SEO / GEO / AEO plan (client, Dec 2026)', () => {
+  it('home title and description name the trust, the place and the four programmes', () => {
+    const home = INDEXABLE_PAGES.find((p) => p.path === '/')!;
+    expect(home.title.en).toBe('Theonetrust – Charitable Trust in Kanchipuram');
+    expect(home.description.en).toMatch(
+      /Kanchipuram.*school fees, medicines, food and care for elders/,
+    );
+    for (const page of INDEXABLE_PAGES) {
+      for (const lang of ['en', 'ta'] as const) {
+        expect(page.title[lang].length).toBeLessThanOrEqual(60);
+        expect(page.description[lang].length).toBeLessThanOrEqual(160);
+      }
+    }
+  });
+
+  it('every page has a share card for WhatsApp, Facebook and X', () => {
+    const tags = headTags(INDEXABLE_PAGES[0]!, 'ta');
+    const meta = (key: string) =>
+      tags.find((t) => t.attrs.property === key || t.attrs.name === key)?.attrs.content;
+    expect(meta('og:image')).toBe(`${SITE_ORIGIN}${SHARE_IMAGE.path}`);
+    expect(meta('og:image:alt')).toBe(SHARE_IMAGE.alt.ta);
+    expect(meta('twitter:card')).toBe('summary_large_image');
+    expect(meta('twitter:image')).toBe(`${SITE_ORIGIN}${SHARE_IMAGE.path}`);
+  });
+
+  it('FAQPage schema holds exactly the questions and answers given', () => {
+    expect(faqJsonLd([{ question: 'Q?', answer: 'A.' }])).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        { '@type': 'Question', name: 'Q?', acceptedAnswer: { '@type': 'Answer', text: 'A.' } },
+      ],
+    });
+  });
+
+  it('fills the phone and call hours in FAQ answers from the confirmed facts only', () => {
+    expect(fillFaqText('Call {phone}, {hours}.', TRUST_FACTS, 'en')).toBe(
+      'Call +91 96005 16999, every day, 8 AM – 10 PM.',
+    );
+    const unknown = { ...TRUST_FACTS, phone: null, callHours: null };
+    const filled = fillFaqText('Call {phone}, {hours}.', unknown, 'en');
+    expect(filled).toBe('Call the number under “Talk to us”.');
+    expect(fillFaqText('{phone} — {hours}.', unknown, 'ta')).not.toMatch(/\{|null|undefined/);
   });
 });
